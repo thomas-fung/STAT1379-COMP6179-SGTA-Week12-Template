@@ -1,0 +1,237 @@
+---
+title: "STAT1379/COMP6179 SGTA Week 12"
+format: html
+execute:
+  echo: true
+---
+
+# Setup — packages and data {.unnumbered}
+
+Run this chunk first.
+
+```{r}
+#| echo: true
+# pak::pak(c("tidytext", "ggtext"))
+library(tidyverse)
+library(tidytext)
+library(ggtext)
+
+# colorblindr is optional but useful for accessibility checks
+# pak::pak("colorblindr")
+library(colorblindr)
+```
+
+# Critially Evaluate Visualiations 
+
+## A basic chat vs a chat designed for storytelling
+
+Look at the two bar charts below. Both display the same guinea pig tooth growth data.
+
+```{r}
+#| eval: true
+library(tidyverse)
+library(ggtext)
+plot_data1 <- ToothGrowth %>%
+  mutate(dose = factor(dose)) %>%
+  group_by(dose, supp) %>%
+  summarise(len = mean(len)) %>%
+  ungroup()
+
+# Unstyled
+p1 <- ggplot(plot_data1, aes(x = len, y = dose, fill = supp)) +
+  geom_col(position = "dodge") +
+  labs(title = "Tooth Growth (Unstyled)")
+
+# Styled
+p2 <- ggplot(plot_data1, aes(x = len, y = dose, fill = supp)) +
+  geom_col(position = position_dodge(width = 0.7), width = 0.7) +
+  geom_text(
+    aes(label = round(len, 0)),
+    position = position_dodge(width = 0.7),
+    hjust = 1.5,
+    colour = "white",
+    fontface = "bold"
+  ) +
+  scale_fill_manual(values = c("#9B1D20", "#3D5A80")) +
+  labs(
+    title = "Tooth Growth",
+    subtitle = "Comparing <span style='color:#9B1D20;'>**orange juice**</span> vs 
+       <span style='color:#3D5A80;'>**ascorbic acid**</span>",
+    y = "Dosage (mg/day)"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    legend.position = "none",
+    plot.title.position = "plot",
+    panel.grid = element_blank(),
+    plot.subtitle = element_markdown()
+  )
+p1
+p2
+```
+
+- Why is the second chat communicate more clearly? 
+- Can you identify which visual design elements make the second chart more effective at communicating its story?
+	
+
+## Using Colour to Guide the Story
+
+Compare the following two plots showing car engine displacement.
+
+```{r}
+#| eval: true
+library(tidyverse)
+library(ggtext)
+plot_data2 <- mtcars %>% mutate(car = rownames(mtcars))
+
+# Colour all bars
+ggplot(plot_data2, aes(y = reorder(car, disp), x = disp, fill = car)) +
+  geom_col() +
+  labs(title = "All cars equally highlighted", x = "Displacement", y = "") +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "none")
+
+# Highlight one bar
+ggplot(
+  plot_data2,
+  aes(y = reorder(car, disp), x = disp, fill = (car == "Maserati Bora"))
+) +
+  geom_col() +
+  scale_fill_manual(values = c("#cfd8dc", "#455a64")) +
+  labs(title = "Highlighting a key data point", x = "Displacement", y = "") +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "none")
+```
+
+- Why is the second chat tells a clearer story? 
+- How does colour choice affect storytelling?
+	
+## Annotation and Narrative Focus
+
+Annotations help the reader follow your intended story. Let's revisit the guinea pig data.
+
+```{r}
+#| eval: true
+# Annotated version
+ggplot(plot_data1, aes(x = len, y = dose, fill = supp)) +
+  geom_col(position = position_dodge(width = 0.7), width = 0.7) +
+  geom_text(
+    aes(label = round(len, 1)),
+    position = position_dodge(width = 0.7),
+    hjust = 1.5,
+    colour = "white",
+    fontface = "bold"
+  ) +
+  labs(title = "Tooth Growth", y = "Dose (mg/day)") +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "none")
+```
+
+1. How do annotations (text labels) change the way you interpret this plot?
+2. When might too many annotations distract from the story?
+
+
+## Take a moment to summarise what you’ve learned:
+
+🧠 In your own words:
+
+How do visual styling choices (colour, annotation, font, etc.) help communicate the story behind your data?
+
+# Apply It Yourself: Restyle to Tell a Better Story
+
+- You will start with a plain, unstyled plot and then <span style='color: magenta;'> redesign</span> it to communicate a clear story.  
+- Your goal is to use <span style='color: magenta;'> colour, annotation, labels, and layout</span> to make your intended message obvious to your audience.
+
+## Start with a plain plot
+
+```{r}
+#| echo: true
+#| eval: false
+library(tidyverse)
+
+# Use the built-in mtcars dataset
+plot_data <- mtcars %>%
+  mutate(cyl = factor(cyl))
+
+# Base plot – simple and unstyled
+ggplot(plot_data, aes(x = hp, y = mpg, colour = cyl)) +
+  geom_point(size = 3) +
+  labs(
+    title = "Horsepower vs. Fuel Efficiency",
+    x = "Horsepower",
+    y = "Miles per Gallon (mpg)"
+  ) +
+  theme_minimal()
+```
+
+## Reflect: What story could this data tell?
+
+Let's consider some potential narratives:
+  - Cars with more cylinders are less fuel-efficient.
+	- Some 4-cylinder cars achieve surprisingly high mpg.
+	- Fuel efficiency drops sharply beyond a certain horsepower threshold.
+
+👉 Pick one story to tell (or create one), and modify the plot to highlight that story.
+
+## Restyle the plot to tell your story
+
+Use what you’ve learned so far:
+	- Choose colours that support your message (highlight what matters).
+	- Add annotations or titles that reinforce the story.
+	- Simplify or rearrange elements that distract from your main point.
+	- Consider using themes, labels, or reference lines to guide attention.
+
+Here are some example starter code (you can improve on it!):
+```{r}
+#| echo: true
+#| eval: false
+ggplot(plot_data, aes(x = hp, y = mpg)) +
+  geom_point(aes(colour = cyl), size = 3, alpha = 0.8) +
+  scale_colour_manual(values = c("#00A896", "#F3722C", "#F94144")) +
+  geom_smooth(
+    method = "lm",
+    se = FALSE,
+    colour = "black",
+    linetype = "dashed"
+  ) +
+  annotate(
+    "text",
+    x = 300,
+    y = 30,
+    label = "Higher horsepower → lower fuel efficiency",
+    hjust = 1,
+    vjust = 1,
+    fontface = "bold",
+    colour = "#333333"
+  ) +
+  labs(
+    title = "Fuel Efficiency Declines with Increasing Horsepower",
+    subtitle = "Cars with more cylinders (coloured) tend to consume more fuel",
+    x = "Horsepower",
+    y = "Miles per Gallon (mpg)",
+    colour = "Cylinders"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(plot.title.position = "plot", legend.position = "bottom")
+```
+
+## Reflection
+
+After creating your own version, answer the following:
+
+- What was your intended story?
+- What visual elements (colour, annotation, font, layout) helped tell that story?
+- Did removing or simplifying anything make your story clearer?
+
+# Take a basic plot, and make it better (Chronicle ver.)
+
+You can find the relevant instructions in the SGTA file. 
+
+
+# Hints & accessibility note {.unnumbered}
+
+- If you want quick palettes: Okabe–Ito pair: `c("#0072B2", "#D55E00")` or `viridis::viridis(2)`.
+
+- Use `colorblindr::cvd_grid()` to test your final figures (if the `colorblindr` package is installed).
+
+- `scale_color_colorblind()` in `ggplot2` is another standard option. 
